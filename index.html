@@ -5,7 +5,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Poppins:wght@800&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
 <style>
-/* Layout: personal sign-in → season header → top-3 boards + stamp rules → three tabs (ranks + friend keyring search / my full record / rules) */
+/* Layout: personal sign-in → season header → tabs: ranks + friend keyring search / my full record / 성장 (exercise records the
+   owner sent from PLAY LEAGUE; only when there are any) / rules */
 :root{
   --bg:#F3F5FA; --surface:#FFFFFF; --sunken:#E8ECF5; --line:#D6DCEA;
   --fg:#141A2E; --muted:#5F6984;
@@ -218,7 +219,7 @@ button:focus-visible,.card:focus-visible{outline:3px solid var(--mat);outline-of
 .plan{font-size:11px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-left:6px}
 .notice{margin:0 0 12px;font-size:14px;display:block;background:var(--gold-soft);border-radius:10px;padding:10px 12px}
 .tab{display:flex;flex-direction:column;gap:14px}
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--surface);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
 .tabbar button{border:0;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:600;padding:6px 0;border-radius:10px;cursor:pointer}
 .tabbar svg{width:24px;height:24px}
 .tabbar button[aria-pressed="true"]{color:var(--mat);background:var(--mat-soft)}
@@ -237,6 +238,55 @@ button:focus-visible,.card:focus-visible{outline:3px solid var(--mat);outline-of
 .lookres b{display:block;font-family:var(--display);font-weight:400;font-size:24px;line-height:1.15}
 .lookres span{display:block;font-size:13px;color:var(--muted)}
 .skel{height:150px;border-radius:18px;background:var(--sunken)}
+.wodlv{font-size:13px;font-weight:600;color:var(--muted);margin:4px 0 -4px}
+/* <growth> 성장 tab. server/manage_app.py copies this block into the owner's app, so the owner's preview is the parents' page. */
+.gr{display:grid;gap:12px;align-items:start}
+@media (min-width:860px){.gr{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}.gr>.g-foot{grid-column:1/-1}}
+.gr .g-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.gr .g{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.gr details.g{display:block}
+.gr h2,.gr h3{font-family:var(--display);font-weight:400;margin:0;line-height:1.2;color:var(--fg)}
+.gr h2{font-size:26px}.gr h3{font-size:20px}
+.gr small,.gr .g-sub{font-size:13px;color:var(--muted);font-weight:400;margin:0}
+.gr ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.gr .g-rows li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline;background:var(--sunken);border-radius:12px;padding:10px 12px}
+.gr .g-rows b{font-weight:600;font-size:15px;overflow-wrap:anywhere}
+.gr .g-rows .v{font-family:var(--display);font-size:20px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gr .g-chip{justify-self:end;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
+.gr .g-chip.up{color:var(--ok)}.gr .g-chip.first{color:var(--mat)}
+.gr .g-pb{display:inline-block;font-size:11px;font-weight:600;color:var(--gold);background:var(--gold-soft);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:1px}
+.gr select{width:100%;font:inherit;font-size:16px;font-weight:600;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+.gr select:focus-visible,.gr summary:focus-visible{outline:3px solid var(--mat);outline-offset:2px;border-radius:10px}
+.gr .g-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.gr .g-stats div{background:var(--sunken);border-radius:12px;padding:10px;min-width:0}
+.gr .g-stats span{display:block;font-size:12px;color:var(--muted)}
+.gr .g-stats b{display:block;font-family:var(--display);font-weight:400;font-size:20px;line-height:1.25;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.gr .g-stats .best b{color:var(--gold)}.gr .g-stats .rate b{color:var(--ok)}
+.gr .g-chart{max-width:440px;width:100%;margin:0 auto;touch-action:pan-y}
+.gr .g-chart svg{display:block;width:100%;height:auto;overflow:visible}
+.gr .g-chart .gl{stroke:var(--line);stroke-width:1}
+.gr .g-chart .ln{fill:none;stroke:var(--mat);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.gr .g-chart .pt{fill:var(--mat);stroke:var(--surface);stroke-width:2}
+.gr .g-chart .pt.b{fill:var(--gold)}
+.gr .g-chart .cur{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3}
+.gr .g-chart text{font-family:var(--body);font-size:12px;fill:var(--muted)}
+.gr .g-chart .lb{font-weight:600;fill:var(--fg)}
+.gr .g-tip{margin:0;text-align:center;font-size:13px;color:var(--muted);min-height:1.5em}
+.gr .g-tip b{color:var(--fg);font-weight:600}
+.gr details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px}
+.gr details>summary::-webkit-details-marker{display:none}
+.gr details>summary::after{content:"";width:9px;height:9px;flex:none;margin-left:auto;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}
+.gr details[open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
+.gr details.in>summary{font-size:14px;font-weight:600;padding:4px 0}
+.gr .g-list li{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:8px 12px;background:var(--sunken);border-radius:10px}
+.gr .g-list li>:last-child:not(:first-child){color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.gr .g-body{display:flex;flex-direction:column;gap:10px;padding-top:12px}
+.gr .g-body h4{margin:4px 0 0;font-size:14px;font-weight:600}
+.gr .g-body p{margin:0;font-size:15px;overflow-wrap:anywhere}
+.gr .g-say{background:var(--mat-soft);border-radius:12px;padding:12px;white-space:pre-line}
+.gr .g-rep{border-top:1px solid var(--line);padding-top:10px}
+.gr .g-foot{font-size:12px;color:var(--muted);margin:0 4px}
+/* </growth> */
 @media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
 </style>
 <div class="wrap" id="lockView">
@@ -264,6 +314,7 @@ button:focus-visible,.card:focus-visible{outline:3px solid var(--mat);outline-of
 
   <div class="tab" id="tabRank">
     <div class="boards">
+    <section class="board" id="wodBox" hidden><h2><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 12h3M18 12h3M6 7v10M9 5v14M15 5v14M18 7v10M9 12h6" stroke="var(--mat)" stroke-width="2.4" stroke-linecap="round"/></svg><span id="wodTitle"></span></h2><div class="sub" id="wodSub"></div><div id="rWod"></div></section>
     <section class="board"><h2><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z" fill="var(--gold-soft)" stroke="var(--gold)" stroke-width="2" stroke-linejoin="round"/></svg>이번 시즌 점수 TOP 3</h2><div class="sub">성공한 난이도(⭐ 1 · ⭐⭐ 2 · ⭐⭐⭐ 3)로 이번 시즌에 모은 점수</div><ol class="rank" id="rSeason"></ol></section>
     <section class="board"><h2><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4 0-6 1-9z" fill="var(--ink)"/></svg>연속 출석 TOP 3</h2><div class="sub">주말은 빼고 세요. 주 5회반은 평일 매일, 주 3회반은 주 3번 나오면 이어져요</div><ol class="rank" id="rStreak"></ol></section>
     <section class="board"><h2><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="var(--ink-soft)" stroke="var(--ink)" stroke-width="2"/><path d="m8 12 3 3 5-6" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>챌린지 성공 TOP 3</h2><div class="sub">최근 6개월 누적 성공 횟수</div><ol class="rank" id="rChal"></ol></section>
@@ -284,6 +335,11 @@ button:focus-visible,.card:focus-visible{outline:3px solid var(--mat);outline-of
     <button class="go" id="editBtn" type="button">비밀번호·별명 바꾸기</button>
   </div>
 
+  <div class="tab" id="tabGrow" hidden>
+    <section class="board" id="growLock" hidden><h2>성장 기록이 와 있어요</h2><p class="empty">처음 비밀번호(on)는 누구나 알 수 있어요. 우리 아이만의 비밀번호로 바꾸면 여기에서 바로 볼 수 있어요.</p><button class="go" id="growPin" type="button">비밀번호 바꾸기</button></section>
+    <div id="grow"></div>
+  </div>
+
   <div class="tab" id="tabRules" hidden>
     <section class="board"><h2><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="8" cy="8" r="5" stroke="var(--gold)" stroke-width="2.4"/><path d="m11.5 11.5 8 8M16 16l2-2M18.5 18.5l2-2" stroke="var(--gold)" stroke-width="2.4" stroke-linecap="round"/></svg>점수 규칙</h2>
       <ul class="rules" id="rules"></ul></section>
@@ -293,6 +349,7 @@ button:focus-visible,.card:focus-visible{outline:3px solid var(--mat);outline-of
 <nav class="tabbar" id="tabbar" hidden aria-label="보드 메뉴">
   <button type="button" data-tab="tabRank" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none"><path d="M8 4h8v6a4 4 0 0 1-8 0V4ZM8 6H4c0 3 1.5 5 4 5M16 6h4c0 3-1.5 5-4 5M12 14v4M8 20h8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>순위</button>
   <button type="button" data-tab="tabMine" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>내 기록</button>
+  <button type="button" data-tab="tabGrow" id="growTab" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none"><path d="M4 4v16h16M7.5 15.5l3.5-4 3 2.5 5-6.5M15.5 7.5H19V11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>성장</button>
   <button type="button" data-tab="tabRules" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>규칙</button>
 </nav>
 <div id="sheetRoot" hidden></div>
@@ -310,7 +367,7 @@ async function call(path, body){
 }
 
 // ---- sign-in: name + personal PIN opens that kid's record, which holds the key to the board ----
-let MAIN = null, FOUND = [], START_PIN = false, NICK_USED = false, LOGIN = null;
+let MAIN = null, FOUND = [], START_PIN = false, NICK_USED = false, LOGIN = null, LEAGUE = null;   // LEAGUE: this kid's PLAY LEAGUE page, { locked } or null
 // Where the sign-in is kept. By default (it may be someone else's phone) only in this tab, and it ends after IDLE_MS
 // without a touch — the time counts while the phone is locked or the app is in the background too. "내 폰이에요" keeps it
 // on this phone until KEEP_MS pass without a visit, or 로그아웃. Older saved sign-ins (no time stamp) are dropped.
@@ -349,7 +406,7 @@ async function signIn(name, pin, quiet, keep){
       else $("#lockErr").textContent = "서버에 연결하지 못했어요. 잠시 후 다시 해 주세요.";
       return;
     }
-    MAIN = data.main; FOUND = data.cards; START_PIN = data.startPin; NICK_USED = data.nickUsed; LOGIN = { name, pin, keep: !!keep };
+    MAIN = data.main; FOUND = data.cards; START_PIN = data.startPin; NICK_USED = data.nickUsed; LEAGUE = data.league || null; LOGIN = { name, pin, keep: !!keep };
     store.set(LOGIN); lastTouch = lastSaved = Date.now(); showBoard();
   } catch {
     $("#lockErr").textContent = "서버에 연결하지 못했어요. 인터넷을 확인하고 다시 해 주세요.";
@@ -358,7 +415,7 @@ async function signIn(name, pin, quiet, keep){
 $("#lockForm").addEventListener("submit", e => { e.preventDefault(); const name = $("#who").value.trim(), pin = $("#pw").value.trim(); if (name && pin) signIn(name, pin, false, $("#keep").checked); });
 // Sign out: also clears the name, so the next person on this phone sees an empty form.
 function logOut(msg){
-  store.clear(); closeSheet(); MAIN = null; FOUND = []; LOGIN = null;
+  store.clear(); closeSheet(); MAIN = null; FOUND = []; LOGIN = null; LEAGUE = null; $("#grow").innerHTML = "";
   $("#who").value = ""; $("#pw").value = ""; $("#keep").checked = false; $("#mine").innerHTML = ""; $("#lookOut").innerHTML = ""; $("#lookQ").value = "";
   $("#tabbar").hidden = true; $("#boardView").hidden = true; $("#lockView").hidden = false; $("#lockErr").textContent = msg || "";
 }
@@ -371,7 +428,7 @@ function showBoard(){
   const end = new Date(asOf.getFullYear(), sm + 1, 0);
   const left = Math.round((end - asOf) / 864e5);
   $("#season").innerHTML = `<div class="ring"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="8" cy="8" r="5" stroke="currentColor" stroke-width="2.4"/><path d="m11.5 11.5 8 8M16 16l2-2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></div><div><b>${sm}–${sm+1}월 시즌</b><span>시즌 마감 ${left <= 0 ? "오늘" : "D-" + left} · 기준 점수를 모으면 키링</span></div>`;
-  $("#asOf").textContent = `${m}월 ${asOf.getDate()}일 기록 기준 · 매일 한 번 업데이트돼요`;
+  $("#asOf").dataset.board = `${m}월 ${asOf.getDate()}일 기록 기준 · 매일 한 번 업데이트돼요`;
   const rank = (el, list, val, unit, emptyMsg) => {
     $(el).innerHTML = list.length ? list.map((k,i) => `<li><span class="no">${i+1}</span><span class="nm">${esc(k.name)}</span><span class="val">${val(k)}<small>${unit}</small></span></li>`).join("") : `<p class="empty">${emptyMsg}</p>`;
   };
@@ -380,7 +437,7 @@ function showBoard(){
   rank("#rChal", MAIN.wins, k => k.wins, "번", "아직 챌린지 성공 기록이 없어요");
   $("#rules").innerHTML = `<li>챌린지에 성공하면 성공한 난이도만큼 점수! <b>⭐ 1점 · ⭐⭐ 2점 · ⭐⭐⭐ 3점</b></li><li>한 주에 <b>가장 높은 별 1개</b>만 점수가 돼요. 같은 주에 여러 번 성공하면 가장 높은 별만 세요</li><li>시즌(2개월)에 모은 점수가 <b>키링 기준</b>을 채우면 다음 색 키링! 기준 점수는 아래 키링 6단계에 있어요</li><li>못 채운 점수는 <b>다음 시즌으로 이어져요</b></li><li>키링은 <b>한 시즌에 한 단계만!</b> 키링을 받으면 넘친 점수는 버리고, 다음 시즌에 0점부터 다시 모아요</li><li>새해가 되면 0점, 흰색부터 다시 시작해요</li><li><b>연속 출석</b>은 챌린지와 따로, 주말을 빼고 세요. 주 5회반은 평일을 하루라도 빠지면, 주 3회반은 그 주에 3번을 못 채우면 처음부터 다시 세요</li>`;
   $("#stages").innerHTML = stageList();
-  showMine();
+  showMine(); showWod(); showGrow();
   $("#lockView").hidden = true; $("#boardView").hidden = false; $("#tabbar").hidden = false;
   showTab("tabRank");
 }
@@ -388,9 +445,95 @@ function showBoard(){
 function showTab(id){
   document.querySelectorAll(".tab").forEach(s => { s.hidden = s.id !== id; });
   document.querySelectorAll("#tabbar button").forEach(b => b.setAttribute("aria-pressed", b.dataset.tab === id));
+  $("#asOf").textContent = id === "tabGrow" ? (LEAGUE && LEAGUE.upto ? `${GROW.md(LEAGUE.upto)} 수업까지 · 선생님이 잰 기록이에요` : "선생님이 보낸 기록이에요") : $("#asOf").dataset.board;
   scrollTo(0, 0);
 }
 $("#tabbar").addEventListener("click", e => { const b = e.target.closest("button"); if (b) showTab(b.dataset.tab); });
+
+// 이번 주 WOD TOP 3 (sent from PLAY LEAGUE with the kids' records): nicknames only, one list per level that was done
+function showWod(){
+  const w = MAIN.wod, box = $("#wodBox"), has = !!w && w.tops.some(t => t.list.length); box.hidden = !has; if (!has) return;
+  const [from, to] = w.week.split("/"), today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), sd = d => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`, tops = w.tops.filter(t => t.list.length);
+  $("#wodTitle").textContent = today >= from && today <= to ? "이번 주 WOD TOP 3" : "지난 WOD TOP 3";
+  $("#wodSub").textContent = `${w.name} · ${sd(from)}~${sd(to)}`;
+  $("#rWod").innerHTML = tops.map(t => `${tops.length > 1 ? `<p class="wodlv">LV.${t.lv}</p>` : ""}<ol class="rank">${t.list.map(x => `<li><span class="no">${x.rank}</span><span class="nm">${esc(x.name)}</span><span class="val"></span></li>`).join("")}</ol>`).join("");
+}
+function showGrow(){
+  const locked = !!(LEAGUE && LEAGUE.locked), page = LEAGUE && !locked ? LEAGUE : null;
+  $("#growTab").hidden = !LEAGUE; $("#growLock").hidden = !locked;
+  if (page) GROW.mount($("#grow"), page); else $("#grow").innerHTML = "";
+  if (!LEAGUE && !$("#tabGrow").hidden) showTab("tabMine");
+  else if (!$("#tabGrow").hidden) showTab("tabGrow");
+}
+$("#growPin").addEventListener("click", () => openEdit());
+
+// <growth> The 성장 page. Everything in it comes from the page PLAY LEAGUE sent (see js/board.js there), and is escaped here.
+const GROW = (() => {
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const md = d => `${+String(d).slice(5, 7)}월 ${+String(d).slice(8, 10)}일`, sd = d => `${+String(d).slice(5, 7)}/${+String(d).slice(8, 10)}`;
+  const lv = x => x.lv > 1 ? ` LV.${x.lv}` : "", W = 320, H = 168, L = 12, R = 12, T = 30, B = 26;
+  // Best at the top for every kind of record (times are flipped), days on a true time scale, first / best / last labelled.
+  function geo(x){
+    const p = x.p, ts = p.map(q => Date.parse(q[0])), t0 = ts[0], t1 = ts[ts.length - 1] || 1, ys = p.map(q => x.asc ? -q[1] : q[1]);
+    let lo = Math.min(...ys), hi = Math.max(...ys); if (lo === hi) { lo -= 1; hi += 1; }
+    return p.map((q, i) => ({ x: L + (t1 > t0 ? (ts[i] - t0) / (t1 - t0) : .5) * (W - L - R), y: T + (hi - ys[i]) / (hi - lo) * (H - T - B), d: q[0], t: q[2] }));
+  }
+  function chart(x){
+    const g = geo(x), n = g.length, bi = x.p.reduce((b, q, i) => (x.asc ? q[1] < x.p[b][1] : q[1] > x.p[b][1]) ? i : b, 0), wide = s => [...String(s)].reduce((a, c) => a + (/[가-힣]/.test(c) ? 12 : 7), 0);
+    const lab = (i, say) => { const q = g[i], w = wide(say) / 2, tx = Math.min(W - w, Math.max(w, q.x)); return { i, x: tx, y: q.y - 11, w, s: `<text class="lb" x="${tx.toFixed(1)}" y="${(q.y - 11).toFixed(1)}" text-anchor="middle">${esc(say)}</text>` }; };
+    const labels = [lab(bi, `최고 ${g[bi].t}`)];
+    [n - 1, 0].forEach(i => { if (labels.some(o => o.i === i)) return; const o = lab(i, g[i].t); if (labels.every(k => Math.abs(k.x - o.x) > k.w + o.w + 4 || Math.abs(k.y - o.y) > 15)) labels.push(o); });
+    const dots = n > 24 ? [0, bi, n - 1] : g.map((q, i) => i);
+    return `<div class="g-chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${x.t} 기록 ${x.n}번. 처음 ${x.first[1]}, 최고 ${x.best[1]}, 마지막 ${x.last[1]}`)}">
+      <line class="gl" x1="0" x2="${W}" y1="${H - B + 8}" y2="${H - B + 8}"/><line class="cur" y1="${T - 8}" y2="${H - B + 8}" x1="0" x2="0" hidden/>
+      <polyline class="ln" points="${g.map(q => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(" ")}"/>
+      ${dots.map(i => `<circle class="pt${i === bi ? " b" : ""}" cx="${g[i].x.toFixed(1)}" cy="${g[i].y.toFixed(1)}" r="${i === bi ? 6 : 4.5}"/>`).join("")}<circle class="pt now" r="6" hidden/>
+      ${labels.map(o => o.s).join("")}<text x="0" y="${H - 2}">${sd(x.first[0])}</text><text x="${W}" y="${H - 2}" text-anchor="end">${sd(x.last[0])}</text></svg></div>
+      <p class="g-tip" role="status">${x.asc ? "위로 갈수록 빨라진 거예요 · " : ""}그래프를 누르면 그날 기록이 보여요</p>`;
+  }
+  function ex(x){
+    const box = (cls, a, b, c) => `<div class="${cls}"><span>${a}</span><b>${esc(b)}</b><span>${c}</span></div>`;
+    return `<div class="g-stats">${box("", "처음", x.first[1], sd(x.first[0]))}${box("best", "최고", x.best[1], sd(x.best[0]))}${x.rate > 0 ? box("rate", "성장", `+${x.rate}%`, "처음 → 최고") : box("", "마지막", x.last[1], sd(x.last[0]))}</div>
+      ${x.p.length > 1 ? chart(x) : `<p class="g-sub">한 번 더 재면 그래프가 그려져요.</p>`}
+      <details class="in"><summary>기록 모두 보기 <small>${x.p.length < x.n ? `${x.n}번 쟀어요 · 하루에 가장 좋은 기록 하나씩` : `${x.n}번`}</small></summary><div class="g-body"><ul class="g-list">${x.p.slice().reverse().map(q => `<li><b>${esc(q[2])}</b><span>${md(q[0])}</span></li>`).join("")}</ul></div></details>`;
+  }
+  function last(l){
+    const n = l.rows.length, firsts = l.rows.filter(r => r.s === "first").length;
+    const head = l.up ? `${l.up}가지가 좋아졌어요!` : firsts === n ? `${n}가지에 처음 도전했어요!` : `${n}가지 기록을 남겼어요`;
+    const row = r => `<li><b>${esc(r.t)}${lv(r)}${r.pb ? `<span class="g-pb">최고 기록</span>` : ""}</b><span class="v">${esc(r.now)}</span><small>${r.was ? `지난번 ${esc(r.was)}` : "처음 쟀어요"}</small><span class="g-chip ${r.s}">${r.s === "up" ? `▲ ${esc(r.d)}` : r.s === "first" ? "첫 기록" : r.s === "same" ? "같아요" : ""}</span></li>`;
+    return `<section class="g"><div><small>${md(l.date)} 수업${l.wod ? ` · ${esc(l.wod)}` : ""}</small><h2>${head}</h2></div><ul class="g-rows">${l.rows.slice(0, 4).map(row).join("")}</ul>
+      ${n > 4 ? `<details class="in"><summary>나머지 ${n - 4}가지 보기</summary><div class="g-body"><ul class="g-rows">${l.rows.slice(4).map(row).join("")}</ul></div></details>` : ""}</section>`;
+  }
+  const list = a => `<ul class="g-list">${a.map(t => `<li><span>${esc(t)}</span></li>`).join("")}</ul>`;
+  const fold = (t, n, body, open) => `<details class="g"${open ? " open" : ""}><summary><h3>${t}</h3>${n ? `<small>${n}</small>` : ""}</summary><div class="g-body">${body}</div></details>`;
+  const rep = (r, i) => `<details class="in g-rep"${i ? "" : " open"}><summary>${+r.m.slice(0, 4)}년 ${+r.m.slice(5, 7)}월</summary><div class="g-body">${r.lines.map(t => `<p>${esc(t)}</p>`).join("")}${r.comment ? `<h4>선생님 한마디</h4><p class="g-say">${esc(r.comment)}</p>` : ""}${(r.goals || []).length ? `<h4>다음 목표</h4>${list(r.goals)}` : ""}${(r.home || []).length ? `<h4>집에서 해 보기</h4>${list(r.home)}` : ""}</div></details>`;
+  // exercises recorded more than once come first (they have a graph), the ones recorded once in their own group
+  const pick = xs => {
+    const o = f => xs.map((x, i) => f(x) ? `<option value="${i}">${esc(x.t)}${lv(x)} · ${x.n}번</option>` : "").join(""), many = o(x => x.n > 1), one = o(x => x.n < 2);
+    return many && one ? `<optgroup label="여러 번 잰 운동">${many}</optgroup><optgroup label="한 번 잰 운동">${one}</optgroup>` : many + one;
+  };
+  function mount(el, v){
+    const xs = v.ex || [], reps = v.reports || [], bd = v.badges || [], goals = v.goals || [], home = v.home || [];
+    el.classList.add("gr");
+    el.innerHTML = `<div class="g-col">${v.last ? last(v.last) : ""}
+        ${reps.length ? fold("성장 보고서", `${reps.length}개`, reps.map(rep).join("")) : ""}
+        ${goals.length || home.length ? fold("다음 목표", "", `${goals.length ? list(goals) : ""}${home.length ? `<h4>집에서 해 보기</h4>${list(home)}` : ""}`) : ""}
+        ${bd.length ? fold("받은 배지", `${bd.length}개`, `<ul class="g-list">${bd.map(b => `<li><span>${esc(b.t)}</span><span>${md(b.d)}</span></li>`).join("")}</ul>`) : ""}</div>
+      ${xs.length ? `<div class="g-col"><section class="g"><h3>운동별 성장</h3><select aria-label="운동 고르기">${pick(xs)}</select><div class="g-ex"></div></section></div>` : ""}
+      <p class="g-foot">수업 중에 선생님이 잰 기록이에요. 우리 아이 기록만 보여요.</p>`;
+    const sel = el.querySelector("select"), box = el.querySelector(".g-ex"); if (!sel) return;
+    const draw = () => {
+      const x = xs[sel.value]; box.innerHTML = ex(x); const ch = box.querySelector(".g-chart"); if (!ch) return;
+      const g = geo(x), svg = ch.firstElementChild, cur = svg.querySelector(".cur"), dot = svg.querySelector(".now"), tip = box.querySelector(".g-tip");
+      const at = e => { const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W, q = g.reduce((a, b) => Math.abs(b.x - px) < Math.abs(a.x - px) ? b : a);
+        [["x1", q.x], ["x2", q.x]].forEach(([k, n]) => cur.setAttribute(k, n)); dot.setAttribute("cx", q.x); dot.setAttribute("cy", q.y); cur.removeAttribute("hidden"); dot.removeAttribute("hidden"); tip.innerHTML = `${md(q.d)} <b>${esc(q.t)}</b>`; };
+      ch.addEventListener("pointerdown", at); ch.addEventListener("pointermove", at);
+    };
+    sel.addEventListener("change", draw); draw();
+  }
+  return { mount, md };
+})();
+// </growth>
 
 function showMine(){
   $("#mine").innerHTML = FOUND.map(mineHTML).join("");
@@ -469,7 +612,7 @@ document.addEventListener("submit", async e => {
     const { status, data } = await call("/change", { name: LOGIN.name, pin: LOGIN.pin, newPin, newNick });
     if (status === 200) {
       if (newPin) { LOGIN.pin = newPin; store.set(LOGIN); }
-      FOUND = data.cards; START_PIN = data.startPin; NICK_USED = data.nickUsed; showMine();
+      FOUND = data.cards; START_PIN = data.startPin; NICK_USED = data.nickUsed; LEAGUE = data.league || null; showMine(); showGrow();
       $("#newPin").value = ""; $("#newNick").value = "";
       if (NICK_USED) { $("#newNick").disabled = true; $("#newNick").placeholder = "이번 달에는 이미 바꿨어요"; }
       msg.textContent = newPin && newNick ? "비밀번호와 별명을 바꿨어요." : newPin ? "비밀번호를 바꿨어요. 다음부터 새 비밀번호로 들어와요." : "별명을 바꿨어요.";
